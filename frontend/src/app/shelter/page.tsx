@@ -138,8 +138,9 @@ export default function ShelterDashboardPage() {
 
   const stats = useMemo(() => {
     const active = campaigns.filter((item) => item.status === "active").length;
-    const raised = campaigns.reduce((sum, item) => sum + item.raised_amount, 0);
-    const goals = campaigns.reduce((sum, item) => sum + item.goal_amount, 0);
+    const myrCampaigns = campaigns.filter((item) => item.currency === "MYR");
+    const raised = myrCampaigns.reduce((sum, item) => sum + item.raised_amount, 0);
+    const goals = myrCampaigns.reduce((sum, item) => sum + item.goal_amount, 0);
     return { total: campaigns.length, active, raised, goals };
   }, [campaigns]);
 
@@ -394,8 +395,8 @@ export default function ShelterDashboardPage() {
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Total campaigns" value={String(stats.total)} detail="All your campaigns" icon="▤" />
           <StatCard label="Active campaigns" value={String(stats.active)} detail="Currently fundraising" icon="↗" />
-          <StatCard label="Total raised" value={money(stats.raised, "MYR")} detail="Across your campaigns" icon="♡" />
-          <StatCard label="Fundraising goals" value={money(stats.goals, "MYR")} detail="Combined campaign targets" icon="◎" />
+          <StatCard label="Total raised (MYR)" value={money(stats.raised, "MYR")} detail="MYR campaigns only" icon="♡" />
+          <StatCard label="Fundraising goals (MYR)" value={money(stats.goals, "MYR")} detail="MYR campaigns only" icon="◎" />
         </section>
 
         <section className="mt-9 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

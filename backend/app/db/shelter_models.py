@@ -17,6 +17,7 @@ class ShelterRecord(Base):
     email: Mapped[str] = mapped_column(
         String(254), nullable=False, unique=True, index=True
     )
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     location: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     application_status: Mapped[str] = mapped_column(

@@ -17,6 +17,7 @@ class ShelterRegistrationCreate(BaseModel):
         max_length=254,
         pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$",
     )
+    password: str = Field(min_length=10, max_length=128)
     location: str = Field(min_length=2, max_length=160)
     description: str | None = Field(default=None, max_length=2000)
 

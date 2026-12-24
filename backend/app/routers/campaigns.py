@@ -1,6 +1,9 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from app.data.campaigns import DEMO_CAMPAIGNS
+from app.db.database import get_db
+from app.db.models import CampaignRecord
 from app.schemas.campaign import Campaign, CampaignStatus
 
 
@@ -12,21 +15,26 @@ def list_campaigns(
     status: CampaignStatus | None = None,
     limit: int = Query(default=20, ge=1, le=50),
     offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
 ) -> list[Campaign]:
-    """List illustrative campaigns, optionally filtered by status."""
-    campaigns = DEMO_CAMPAIGNS
+    """List persisted campaigns, optionally filtered by status."""
+    statement = select(CampaignRecord).order_by(CampaignRecord.id)
 
     if status is not None:
-        campaigns = [campaign for campaign in campaigns if campaign.status == status]
+        statement = statement.where(CampaignRecord.status == status.value)
 
-    return campaigns[offset : offset + limit]
+    records = db.scalars(statement.offset(offset).limit(limit)).all()
+    return [Campaign.model_validate(record) for record in records]
 
 
 @router.get("/{campaign_id}", response_model=Campaign)
-def get_campaign(campaign_id: str) -> Campaign:
-    """Return one illustrative campaign by its identifier."""
-    for campaign in DEMO_CAMPAIGNS:
-        if campaign.id == campaign_id:
-            return campaign
+def get_campaign(
+    campaign_id: str,
+    db: Session = Depends(get_db),
+) -> Campaign:
+    """Return one persisted campaign by its identifier."""
+    record = db.get(CampaignRecord, campaign_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Campaign not found")
 
-    raise HTTPException(status_code=404, detail="Campaign not found")
+    return Campaign.model_validate(record)

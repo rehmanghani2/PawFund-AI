@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.db.initialize import initialize_database
 from app.routers.campaigns import router as campaigns_router
+from app.routers.shelters import router as shelters_router
 
 
 @asynccontextmanager
@@ -21,6 +22,7 @@ app = FastAPI(
 
 
 app.include_router(campaigns_router)
+app.include_router(shelters_router)
 
 
 @app.get("/")

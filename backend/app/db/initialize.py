@@ -7,16 +7,15 @@ from app.db.shelter_models import ShelterRecord  # noqa: F401 - register table m
 
 
 def initialize_database() -> None:
-    """Create development tables, apply the small auth-column upgrade, and seed.
+    """Create development tables, apply compatibility upgrades, and seed.
 
     Use versioned Alembic migrations for future production schema changes.
     """
     Base.metadata.create_all(bind=engine)
 
-    # create_all() does not add columns to an existing table. Keep databases
-    # created by the registration-only release compatible with shelter login.
+    inspector = inspect(engine)
     shelter_columns = {
-        column["name"] for column in inspect(engine).get_columns("shelters")
+        column["name"] for column in inspector.get_columns("shelters")
     }
     if "password_hash" not in shelter_columns:
         with engine.begin() as connection:
@@ -24,11 +23,30 @@ def initialize_database() -> None:
                 text("ALTER TABLE shelters ADD COLUMN password_hash VARCHAR(255)")
             )
 
+    campaign_columns = {
+        column["name"] for column in inspect(engine).get_columns("campaigns")
+    }
+    if "shelter_id" not in campaign_columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE campaigns ADD COLUMN "
+                    "shelter_id VARCHAR(36) REFERENCES shelters(id)"
+                )
+            )
+
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_campaigns_shelter_id "
+                "ON campaigns (shelter_id)"
+            )
+        )
+
     with SessionLocal() as db:
         first_campaign = db.scalar(select(CampaignRecord.id).limit(1))
         if first_campaign is not None:
             return
-
         db.add_all(
             CampaignRecord(**campaign.model_dump())
             for campaign in DEMO_CAMPAIGNS

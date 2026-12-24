@@ -12,17 +12,19 @@ ADMIN_KEY = "test-admin-key-with-enough-entropy"
 
 
 def _create_pending_shelter() -> ShelterRecord:
-    with SessionLocal() as db:
-        shelter = ShelterRecord(
-            name="Approval Test Rescue",
-            email=f"approval-{uuid4().hex}@example.org",
-            location="Abbottabad, Pakistan",
-            application_status="pending",
-        )
-        db.add(shelter)
-        db.commit()
-        db.refresh(shelter)
-        return shelter
+    # Ensure the FastAPI lifespan creates the test database tables first.
+    with TestClient(app):
+        with SessionLocal() as db:
+            shelter = ShelterRecord(
+                name="Approval Test Rescue",
+                email=f"approval-{uuid4().hex}@example.org",
+                location="Abbottabad, Pakistan",
+                application_status="pending",
+            )
+            db.add(shelter)
+            db.commit()
+            db.refresh(shelter)
+            return shelter
 
 
 @pytest.fixture

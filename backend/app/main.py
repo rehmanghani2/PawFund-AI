@@ -1,12 +1,22 @@
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.db.initialize import initialize_database
 from app.routers.campaigns import router as campaigns_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    initialize_database()
+    yield
+
 
 app = FastAPI(
     title="PawFund AI API",
     description="AI-powered animal rescue fundraising platform",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 

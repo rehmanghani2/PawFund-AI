@@ -44,6 +44,15 @@ export default async function Home() {
           shelter campaigns.
         </p>
 
+        <div className="mt-8">
+          <a
+            href="/shelter"
+            className="inline-flex items-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
+          >
+            Shelter partner portal <span className="ml-2">→</span>
+          </a>
+        </div>
+
         <section
           aria-labelledby="backend-status"
           className="mt-10 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"

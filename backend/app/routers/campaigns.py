@@ -1,10 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import get_current_shelter
 from app.db.database import get_db
 from app.db.models import CampaignRecord
+from app.db.shelter_models import ShelterRecord
 from app.schemas.campaign import Campaign, CampaignStatus
+from app.schemas.campaign_management import CampaignCreate, CampaignUpdate
 
 
 router = APIRouter(prefix="/api/v1/campaigns", tags=["campaigns"])
@@ -19,22 +24,95 @@ def list_campaigns(
 ) -> list[Campaign]:
     """List persisted campaigns, optionally filtered by status."""
     statement = select(CampaignRecord).order_by(CampaignRecord.id)
-
     if status is not None:
         statement = statement.where(CampaignRecord.status == status.value)
-
     records = db.scalars(statement.offset(offset).limit(limit)).all()
     return [Campaign.model_validate(record) for record in records]
 
 
-@router.get("/{campaign_id}", response_model=Campaign)
-def get_campaign(
-    campaign_id: str,
+@router.get("/mine", response_model=list[Campaign])
+def list_my_campaigns(
+    shelter: ShelterRecord = Depends(get_current_shelter),
+    db: Session = Depends(get_db),
+) -> list[Campaign]:
+    """List campaigns owned by the authenticated shelter."""
+    records = db.scalars(
+        select(CampaignRecord)
+        .where(CampaignRecord.shelter_id == shelter.id)
+        .order_by(CampaignRecord.id)
+    ).all()
+    return [Campaign.model_validate(record) for record in records]
+
+
+@router.post("", response_model=Campaign, status_code=status.HTTP_201_CREATED)
+def create_campaign(
+    payload: CampaignCreate,
+    shelter: ShelterRecord = Depends(get_current_shelter),
     db: Session = Depends(get_db),
 ) -> Campaign:
+    """Create a campaign using the authenticated shelter's identity."""
+    record = CampaignRecord(
+        id=str(uuid4()),
+        title=payload.title.strip(),
+        animal_name=payload.animal_name.strip(),
+        species=payload.species.strip(),
+        shelter_name=shelter.name,
+        location=shelter.location,
+        story=payload.story.strip(),
+        goal_amount=payload.goal_amount,
+        raised_amount=0,
+        currency=payload.currency,
+        status=CampaignStatus.PAUSED.value,
+        is_demo=False,
+        shelter_id=shelter.id,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return Campaign.model_validate(record)
+
+
+@router.get("/{campaign_id}", response_model=Campaign)
+def get_campaign(campaign_id: str, db: Session = Depends(get_db)) -> Campaign:
     """Return one persisted campaign by its identifier."""
     record = db.get(CampaignRecord, campaign_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-
     return Campaign.model_validate(record)
+
+
+@router.put("/{campaign_id}", response_model=Campaign)
+def update_campaign(
+    campaign_id: str,
+    payload: CampaignUpdate,
+    shelter: ShelterRecord = Depends(get_current_shelter),
+    db: Session = Depends(get_db),
+) -> Campaign:
+    """Update a campaign only when it belongs to the current shelter."""
+    record = db.get(CampaignRecord, campaign_id)
+    if record is None or record.shelter_id != shelter.id:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+
+    values = payload.model_dump()
+    values["status"] = payload.status.value
+    for field, value in values.items():
+        setattr(record, field, value)
+
+    db.commit()
+    db.refresh(record)
+    return Campaign.model_validate(record)
+
+
+@router.delete("/{campaign_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_campaign(
+    campaign_id: str,
+    shelter: ShelterRecord = Depends(get_current_shelter),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Delete a campaign only when it belongs to the current shelter."""
+    record = db.get(CampaignRecord, campaign_id)
+    if record is None or record.shelter_id != shelter.id:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+    db.delete(record)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

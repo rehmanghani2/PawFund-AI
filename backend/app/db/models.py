@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Float, String, Text
+from sqlalchemy import Boolean, Float, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -19,3 +19,6 @@ class CampaignRecord(Base):
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="MYR")
     status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    shelter_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("shelters.id"), nullable=True, index=True
+    )

@@ -1,16 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt import InvalidTokenError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.security import (
-    create_access_token,
-    decode_access_token,
-    hash_password,
-    verify_password,
-)
+from app.core.dependencies import get_current_shelter
+from app.core.security import create_access_token, hash_password, verify_password
 from app.db.database import get_db
 from app.db.shelter_models import ShelterRecord
 from app.schemas.shelter import (
@@ -26,40 +20,6 @@ from app.schemas.shelter_auth import (
 
 
 router = APIRouter(prefix="/api/v1/shelters", tags=["shelters"])
-bearer_scheme = HTTPBearer(auto_error=False)
-
-
-def get_current_shelter(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: Session = Depends(get_db),
-) -> ShelterRecord:
-    if credentials is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    try:
-        payload = decode_access_token(credentials.credentials)
-        shelter_id = payload.get("sub")
-        if payload.get("type") != "access" or not shelter_id:
-            raise InvalidTokenError("Invalid access token")
-    except InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired access token",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    shelter = db.get(ShelterRecord, shelter_id)
-    if shelter is None or shelter.application_status != "approved":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Shelter account is unavailable",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return shelter
 
 
 @router.post(
@@ -99,7 +59,6 @@ def register_shelter(
             status_code=status.HTTP_409_CONFLICT,
             detail="A shelter application with this email already exists",
         )
-
     db.refresh(record)
     return ShelterRegistrationResponse.model_validate(record)
 
@@ -123,13 +82,11 @@ def login_shelter(
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-
     if shelter.application_status != ShelterApplicationStatus.APPROVED.value:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Your shelter application has not been approved",
         )
-
     token, expires_in = create_access_token(shelter.id)
     return ShelterTokenResponse(access_token=token, expires_in=expires_in)
 

@@ -1,16 +1,15 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from app.data.campaigns import DEMO_CAMPAIGNS
 from app.db.database import Base, SessionLocal, engine
 from app.db.models import CampaignRecord
+from app.db.shelter_models import ShelterRecord  # noqa: F401 - register table metadata
 
 
 def initialize_database() -> None:
-    """Create the initial schema and seed demo records only when empty.
+    """Create development tables and seed demo campaigns once.
 
-    Schema creation is suitable for this development milestone. Production
-    schema changes should be managed with versioned Alembic migrations.
+    Use versioned Alembic migrations before production deployment.
     """
     Base.metadata.create_all(bind=engine)
 

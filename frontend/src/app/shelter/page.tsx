@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type Shelter = {
@@ -123,16 +124,18 @@ export default function ShelterDashboardPage() {
 
   useEffect(() => {
     const savedToken = window.localStorage.getItem("pawfund_shelter_token");
-    if (!savedToken) {
-      setScreen("login");
-      return;
-    }
+    queueMicrotask(() => {
+      if (!savedToken) {
+        setScreen("login");
+        return;
+      }
 
-    setToken(savedToken);
-    loadDashboard(savedToken).catch(() => {
-      window.localStorage.removeItem("pawfund_shelter_token");
-      setToken("");
-      setScreen("login");
+      setToken(savedToken);
+      loadDashboard(savedToken).catch(() => {
+        window.localStorage.removeItem("pawfund_shelter_token");
+        setToken("");
+        setScreen("login");
+      });
     });
   }, [loadDashboard]);
 
@@ -310,7 +313,7 @@ export default function ShelterDashboardPage() {
     return (
       <main className="grid min-h-screen bg-[#f6f8f6] lg:grid-cols-[1fr_0.9fr]">
         <section className="flex flex-col justify-between bg-[#123c32] px-8 py-10 text-white sm:px-14 lg:px-16">
-          <a href="/" className="text-lg font-bold tracking-tight">pawfund<span className="text-emerald-300">.</span></a>
+          <Link href="/" className="text-lg font-bold tracking-tight">pawfund<span className="text-emerald-300">.</span></Link>
           <div className="max-w-xl py-16">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-300">Shelter partner portal</p>
             <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">More care.<br />More hope.<br /><span className="text-emerald-300">Together.</span></h1>
@@ -354,7 +357,7 @@ export default function ShelterDashboardPage() {
                 {registering ? "Sign in" : "Register your shelter"}
               </button>
             </p>
-            <a href="/" className="mt-8 block text-center text-xs text-slate-400 hover:text-slate-600">← Back to PawFund</a>
+            <Link href="/" className="mt-8 block text-center text-xs text-slate-400 hover:text-slate-600">← Back to PawFund</Link>
           </div>
         </section>
       </main>
@@ -365,7 +368,7 @@ export default function ShelterDashboardPage() {
     <main className="min-h-screen bg-[#f6f8f6] text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <a href="/" className="text-xl font-bold tracking-tight text-[#123c32]">pawfund<span className="text-emerald-500">.</span></a>
+          <Link href="/" className="text-xl font-bold tracking-tight text-[#123c32]">pawfund<span className="text-emerald-500">.</span></Link>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold">{shelter?.name}</p>

@@ -1,6 +1,9 @@
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app.main import app
+from app.schemas.adoption_insights import AdoptionSpeedInput
 
 
 VALID_INPUT = {
@@ -35,11 +38,7 @@ def test_adoption_insight_requires_shelter_authentication():
     assert response.status_code == 401
 
 
-def test_adoption_insight_validates_source_dataset_ranges():
+def test_adoption_insight_schema_rejects_invalid_dataset_codes():
     invalid = {**VALID_INPUT, "type": 4}
-    with TestClient(app) as client:
-        response = client.post(
-            "/api/v1/insights/adoption-speed",
-            json=invalid,
-        )
-    assert response.status_code == 422
+    with pytest.raises(ValidationError):
+        AdoptionSpeedInput.model_validate(invalid)

@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -33,7 +34,7 @@ class DonationRecord(Base):
     campaign_id: Mapped[str] = mapped_column(
         String(64), ForeignKey("campaigns.id"), nullable=False, index=True
     )
-    amount: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     donor_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     is_anonymous: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

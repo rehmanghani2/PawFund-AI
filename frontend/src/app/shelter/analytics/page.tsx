@@ -117,7 +117,7 @@ export default function ShelterAnalyticsPage() {
           </section>
 
           <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 className="text-lg font-semibold">Successful donations by {period.slice(0, -2)}</h2>
+            <h2 className="text-lg font-semibold">Successful donations by {({ daily: "day", weekly: "week", monthly: "month" }[period])}</h2>
             <p className="mt-1 text-sm text-slate-500">Each currency is shown independently; amounts are never converted or combined.</p>
             {data.trend.length === 0 ? <p className="py-12 text-center text-sm text-slate-400">No donation activity yet.</p> : (
               <div className="mt-6 space-y-4">

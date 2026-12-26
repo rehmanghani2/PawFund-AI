@@ -57,11 +57,13 @@ export default function CampaignDetail({ campaignId }: { campaignId: string }) {
   }
 
   useEffect(() => {
-    loadCampaign()
-      .catch((reason: unknown) =>
-        setError(reason instanceof Error ? reason.message : "Something went wrong."),
-      )
-      .finally(() => setLoading(false));
+    queueMicrotask(() => {
+      loadCampaign()
+        .catch((reason: unknown) =>
+          setError(reason instanceof Error ? reason.message : "Something went wrong."),
+        )
+        .finally(() => setLoading(false));
+    });
     // Load once for the selected campaign.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaignId]);

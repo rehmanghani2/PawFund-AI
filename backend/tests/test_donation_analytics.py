@@ -44,7 +44,7 @@ def _approved_shelter(email: str) -> ShelterRecord:
 def test_shelter_analytics_and_csv_are_scoped_and_currency_aware():
     email = f"analytics-{uuid4().hex}@example.org"
     with TestClient(app) as client:
-        shelter = _approved_shelter(email)
+        shelter_id = _approved_shelter(email)
         login = client.post(
             "/api/v1/shelters/login",
             json={"email": email, "password": "AnalyticsPass!2026"},
@@ -52,7 +52,7 @@ def test_shelter_analytics_and_csv_are_scoped_and_currency_aware():
         assert login.status_code == 200
         headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
         with SessionLocal() as db:
-            campaign = db.query(CampaignRecord).filter_by(shelter_id=shelter.id).one()
+            campaign = db.query(CampaignRecord).filter_by(shelter_id=shelter_id).one()
             campaign_id = campaign.id
         success = client.post(
             "/api/v1/donations",

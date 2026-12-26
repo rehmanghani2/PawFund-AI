@@ -4,8 +4,8 @@ from pydantic import BaseModel, Field
 class AdoptionSpeedInput(BaseModel):
     """PetFinder Adoption Prediction fields used by the baseline model.
 
-    Categorical values are the numeric codes from the source dataset.
-    A value of 0 is accepted for unknown/not supplied categorical fields.
+    Categorical values are numeric codes from the source dataset. Zero is
+    accepted for unknown/not supplied categorical fields where applicable.
     """
 
     type: int = Field(ge=1, le=2)
@@ -24,7 +24,7 @@ class AdoptionSpeedInput(BaseModel):
     health: int = Field(ge=0, le=4)
     quantity: int = Field(ge=1, le=100)
     fee: int = Field(ge=0, le=100000)
-    state: int = Field(ge=0, le=100)
+    state: int = Field(ge=0, le=100000)
     video_amt: int = Field(ge=0, le=100)
     photo_amt: float = Field(ge=0, le=1000)
 

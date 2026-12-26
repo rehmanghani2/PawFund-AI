@@ -42,4 +42,4 @@ def test_adoption_insight_validates_source_dataset_ranges():
             "/api/v1/insights/adoption-speed",
             json=invalid,
         )
-    assert response.status_code == 401
+    assert response.status_code == 422

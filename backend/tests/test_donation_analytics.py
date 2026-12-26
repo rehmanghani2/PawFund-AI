@@ -9,7 +9,7 @@ from app.db.shelter_models import ShelterRecord
 from app.main import app
 
 
-def _approved_shelter(email: str) -> ShelterRecord:
+def _approved_shelter(email: str) -> str:
     with SessionLocal() as db:
         shelter = ShelterRecord(
             name="Analytics Test Shelter",

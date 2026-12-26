@@ -162,7 +162,9 @@ export default function ShelterDashboardPage() {
     const successfulDonations = donations.filter((item) => item.payment_status === "success");
     const failedDonations = donations.filter((item) => item.payment_status === "failed");
     const donationCount = successfulDonations.length;
-    const successfulAmount = successfulDonations.reduce((sum, item) => sum + Number(item.amount), 0);
+    const successfulAmount = successfulDonations
+      .filter((item) => item.currency === "MYR")
+      .reduce((sum, item) => sum + Number(item.amount), 0);
     return { total: campaigns.length, active, raised, goals, donationCount, successfulAmount, failedCount: failedDonations.length };
   }, [campaigns, donations]);
 
@@ -421,7 +423,7 @@ export default function ShelterDashboardPage() {
           <StatCard label="Total raised (MYR)" value={money(stats.raised, "MYR")} detail="MYR campaigns only" icon="♡" />
           <StatCard label="Fundraising goals (MYR)" value={money(stats.goals, "MYR")} detail="MYR campaigns only" icon="◎" />
           <StatCard label="Successful donations" value={String(stats.donationCount)} detail={`${stats.failedCount} failed payment attempts`} icon="♡" />
-          <StatCard label="Donations received" value={money(stats.successfulAmount, "MYR")} detail="All currencies shown as numeric total; see ledger" icon="＋" />
+          <StatCard label="Donations received" value={money(stats.successfulAmount, "MYR")} detail="Successful MYR donations only" icon="＋" />
         </section>
 
         <section className="mt-9 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

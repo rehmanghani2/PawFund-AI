@@ -1,5 +1,7 @@
 import CampaignDetail from "./campaign-detail";
 
+export const instant = false;
+
 type PageProps = {
   params: Promise<{ id: string }>;
 };

@@ -13,7 +13,9 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
   const backendPath =
     resource === "campaigns"
       ? `/api/v1/campaigns${rest.length ? `/${rest.join("/")}` : ""}`
-      : `/api/v1/shelters/${path.join("/")}`;
+      : resource === "donations"
+        ? `/api/v1/donations${rest.length ? `/${rest.join("/")}` : ""}`
+        : `/api/v1/shelters/${path.join("/")}`;
 
   const target = new URL(backendPath, API_BASE_URL);
   target.search = request.nextUrl.search;

@@ -26,6 +26,18 @@ type Campaign = {
   is_demo: boolean;
 };
 
+type ShelterDonation = {
+  id: string;
+  campaign_id: string;
+  amount: string;
+  currency: string;
+  donor_name: string | null;
+  is_anonymous: boolean;
+  payment_status: "success" | "failed";
+  payment_reference: string;
+  created_at: string;
+};
+
 type CampaignDraft = {
   title: string;
   animal_name: string;
@@ -99,6 +111,7 @@ export default function ShelterDashboardPage() {
   const [token, setToken] = useState("");
   const [shelter, setShelter] = useState<Shelter | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [donations, setDonations] = useState<ShelterDonation[]>([]);
   const [screen, setScreen] = useState<"loading" | "login" | "register" | "dashboard">("loading");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -113,12 +126,14 @@ export default function ShelterDashboardPage() {
   const [notice, setNotice] = useState("");
 
   const loadDashboard = useCallback(async (accessToken: string) => {
-    const [profile, ownedCampaigns] = await Promise.all([
+    const [profile, ownedCampaigns, shelterDonations] = await Promise.all([
       api<Shelter>("me", accessToken),
       api<Campaign[]>("campaigns/mine", accessToken),
+      api<ShelterDonation[]>("donations/mine", accessToken),
     ]);
     setShelter(profile);
     setCampaigns(ownedCampaigns);
+    setDonations(shelterDonations);
     setScreen("dashboard");
   }, []);
 
@@ -144,8 +159,14 @@ export default function ShelterDashboardPage() {
     const myrCampaigns = campaigns.filter((item) => item.currency === "MYR");
     const raised = myrCampaigns.reduce((sum, item) => sum + item.raised_amount, 0);
     const goals = myrCampaigns.reduce((sum, item) => sum + item.goal_amount, 0);
-    return { total: campaigns.length, active, raised, goals };
-  }, [campaigns]);
+    const successfulDonations = donations.filter((item) => item.payment_status === "success");
+    const failedDonations = donations.filter((item) => item.payment_status === "failed");
+    const donationCount = successfulDonations.length;
+    const successfulAmount = successfulDonations
+      .filter((item) => item.currency === "MYR")
+      .reduce((sum, item) => sum + Number(item.amount), 0);
+    return { total: campaigns.length, active, raised, goals, donationCount, successfulAmount, failedCount: failedDonations.length };
+  }, [campaigns, donations]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -295,6 +316,7 @@ export default function ShelterDashboardPage() {
     setToken("");
     setShelter(null);
     setCampaigns([]);
+    setDonations([]);
     setScreen("login");
     setNotice("");
     setError("");
@@ -400,6 +422,8 @@ export default function ShelterDashboardPage() {
           <StatCard label="Active campaigns" value={String(stats.active)} detail="Currently fundraising" icon="↗" />
           <StatCard label="Total raised (MYR)" value={money(stats.raised, "MYR")} detail="MYR campaigns only" icon="♡" />
           <StatCard label="Fundraising goals (MYR)" value={money(stats.goals, "MYR")} detail="MYR campaigns only" icon="◎" />
+          <StatCard label="Successful donations" value={String(stats.donationCount)} detail={`${stats.failedCount} failed payment attempts`} icon="♡" />
+          <StatCard label="Donations received" value={money(stats.successfulAmount, "MYR")} detail="Successful MYR donations only" icon="＋" />
         </section>
 
         <section className="mt-9 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -457,7 +481,38 @@ export default function ShelterDashboardPage() {
           )}
         </section>
 
-        <p className="mt-5 text-xs leading-5 text-slate-400">Campaign donations and payment processing are not enabled yet. Raised amounts are read-only until the donation workflow is implemented.</p>
+        <section className="mt-9 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
+            <h2 className="text-lg font-semibold">Donation activity</h2>
+            <p className="mt-1 text-sm text-slate-500">Payment attempts recorded for campaigns owned by your shelter.</p>
+          </div>
+          {donations.length === 0 ? (
+            <p className="px-6 py-10 text-center text-sm text-slate-500">No donations have been recorded yet. Publish an active campaign to start receiving support.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr><th className="px-5 py-3 font-semibold">Donor</th><th className="px-5 py-3 font-semibold">Campaign</th><th className="px-5 py-3 font-semibold">Amount</th><th className="px-5 py-3 font-semibold">Payment</th><th className="px-5 py-3 font-semibold">Date</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {donations.map((donation) => {
+                    const campaign = campaigns.find((item) => item.id === donation.campaign_id);
+                    return (
+                      <tr key={donation.id}>
+                        <td className="px-5 py-4 font-medium">{donation.is_anonymous ? "Anonymous" : donation.donor_name || "Guest"}</td>
+                        <td className="px-5 py-4 text-slate-600">{campaign?.title ?? "Campaign"}</td>
+                        <td className="px-5 py-4 font-semibold">{money(Number(donation.amount), donation.currency)}</td>
+                        <td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${donation.payment_status === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{donation.payment_status}</span></td>
+                        <td className="px-5 py-4 text-slate-500">{new Date(donation.created_at).toLocaleString()}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        <p className="mt-5 text-xs leading-5 text-slate-400">Payment records are simulated for this competition demo. Only successful payments contribute to campaign fundraising totals.</p>
       </div>
 
       {showForm && (

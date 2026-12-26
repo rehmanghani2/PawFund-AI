@@ -1,4 +1,3 @@
-from decimal import Decimal
 from uuid import uuid4
 
 import pytest
@@ -116,8 +115,11 @@ def test_public_donation_list_hides_anonymous_donor(client):
     response = client.get(f"/api/v1/campaigns/{campaign_id}/donations")
 
     assert response.status_code == 200
-    assert response.json()[0]["donor_name"] == "Anonymous"
-    assert "payment_reference" not in response.json()[0]
+    anonymous_donation = next(
+        item for item in response.json() if item["amount"] == "3.00"
+    )
+    assert anonymous_donation["donor_name"] == "Anonymous"
+    assert "payment_reference" not in anonymous_donation
 
 
 def test_donation_amount_must_be_positive(client):

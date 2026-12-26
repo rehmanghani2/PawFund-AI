@@ -6,6 +6,7 @@ from app.db.initialize import initialize_database
 from app.routers.admin_shelters import router as admin_shelters_router
 from app.routers.campaigns import router as campaigns_router
 from app.routers.donations import router as donations_router
+from app.routers.insights import router as insights_router
 from app.routers.shelters import router as shelters_router
 
 
@@ -26,6 +27,7 @@ app.include_router(campaigns_router)
 app.include_router(shelters_router)
 app.include_router(admin_shelters_router)
 app.include_router(donations_router)
+app.include_router(insights_router)
 
 
 @app.get("/")

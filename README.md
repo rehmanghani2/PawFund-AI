@@ -1,17 +1,21 @@
 # PawFund AI
 
-AI-assisted animal-rescue fundraising platform developed for the PetFinder.my – AI Fur Good competition.
+AI-assisted digital fundraising platform developed for the **PetFinder.my – AI Fur Good** competition.
 
-## Project status
+## Current capabilities
 
-The repository is being built incrementally. The current backend milestone provides a small FastAPI service with a root endpoint and a health check. Frontend, database, machine-learning workflows, and fundraising features will be added in separate, reviewable changes.
+- Public animal-rescue campaign discovery and campaign detail pages.
+- Shelter registration, authentication, campaign management, and dashboard.
+- Simulated donations with idempotency protection and donor-anonymity handling.
+- Shelter-scoped donation analytics and CSV reporting.
+- A reproducible PetFinder AdoptionSpeed model-training notebook and authenticated inference API.
 
-## Planned architecture
+## Architecture
 
-- **Frontend:** Next.js, TypeScript, and Tailwind CSS
+- **Frontend:** Next.js 16, TypeScript, and Tailwind CSS
 - **Backend:** FastAPI and Python
-- **Database:** PostgreSQL
-- **Machine learning:** reproducible training and evaluation notebooks, with model outputs integrated through the API
+- **Database:** SQLAlchemy with SQLite fallback and PostgreSQL support
+- **Model:** CPU-friendly scikit-learn tabular pipeline trained from the PetFinder.my Adoption Prediction starter dataset
 
 ## Backend quick start
 
@@ -25,7 +29,7 @@ python -m venv .venv
 Activate the environment:
 
 ```powershell
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
 On macOS/Linux or Git Bash:
@@ -47,6 +51,16 @@ The service is available at:
 - `http://127.0.0.1:8000/api/v1/health` — health check
 - `http://127.0.0.1:8000/docs` — interactive API documentation
 
+## AdoptionSpeed model
+
+The public Kaggle training workflow is in [`ml/notebooks/adoption_speed_baseline.ipynb`](ml/notebooks/adoption_speed_baseline.ipynb). Read [`ml/README.md`](ml/README.md) for dataset attachment, validation, and deployment instructions.
+
+After running the notebook, place the exported `adoption_speed_pipeline.joblib` under `backend/ml/artifacts/`, or set `ADOPTION_MODEL_PATH` to its location. The authenticated shelter endpoint is:
+
+`POST /api/v1/insights/adoption-speed`
+
+The API returns HTTP 503 until a trained model artifact is installed. It predicts the historical AdoptionSpeed category only; it does not estimate medical urgency, donation probability, or a guaranteed adoption timeline. Do not commit the dataset or model artifact to Git.
+
 ## Run backend tests
 
 From the `backend` directory:
@@ -57,13 +71,18 @@ python -m pytest
 
 ## Competition integrity
 
-Model outputs will be presented according to the labels and evidence available in the competition datasets. Engagement or popularity estimates must not be described as donation probability, and adoption predictions must not be presented as clinical urgency assessments. Shelter-provided care needs and fundraising targets should remain explicitly shelter-entered information.
+- Never scrape, crawl, or send automated requests to the live PetFinder.my website, app, or production endpoints.
+- Model outputs must stay within the meaning of the source labels.
+- Pawpularity is not donation probability.
+- AdoptionSpeed is not clinical urgency.
+- Shelter-provided care needs and fundraising targets must remain explicitly entered and verified by shelters.
+- Checkout is simulated; the platform does not collect real payments.
 
 ## Repository layout
 
 ```text
-backend/   FastAPI service and tests
-frontend/  Web application (being initialized)
-ml/        Dataset analysis, training, and evaluation
-docs/      Architecture and project documentation
+backend/   FastAPI service, database models, and tests
+frontend/  Next.js fundraising and shelter portal
+ml/        Reproducible dataset analysis, training, and evaluation
+docs/      Project documentation
 ```

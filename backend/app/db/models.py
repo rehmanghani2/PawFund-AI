@@ -1,4 +1,7 @@
-from sqlalchemy import Boolean, Float, ForeignKey, String, Text
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -21,4 +24,25 @@ class CampaignRecord(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     shelter_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("shelters.id"), nullable=True, index=True
+    )
+
+
+class DonationRecord(Base):
+    __tablename__ = "donations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    campaign_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("campaigns.id"), nullable=False, index=True
+    )
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    donor_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    is_anonymous: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    payment_status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    payment_reference: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(100), nullable=True, unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )

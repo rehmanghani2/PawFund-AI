@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 // export const dynamic = "force-dynamic";
 
 type BackendHealth = {
@@ -44,13 +46,19 @@ export default async function Home() {
           shelter campaigns.
         </p>
 
-        <div className="mt-8">
-          <a
-            href="/shelter"
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/campaigns"
             className="inline-flex items-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
           >
+            Browse campaigns <span className="ml-2">→</span>
+          </Link>
+          <Link
+            href="/shelter"
+            className="inline-flex items-center rounded-xl border border-zinc-300 px-5 py-3 text-sm font-semibold transition hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          >
             Shelter partner portal <span className="ml-2">→</span>
-          </a>
+          </Link>
         </div>
 
         <section

@@ -38,7 +38,7 @@ def _approved_shelter(email: str) -> str:
         )
         db.add(campaign)
         db.commit()
-        return shelter
+        return shelter.id
 
 
 def test_shelter_analytics_and_csv_are_scoped_and_currency_aware():

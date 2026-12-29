@@ -8,6 +8,7 @@ AI-assisted digital fundraising platform developed for the **PetFinder.my – AI
 - Shelter registration, authentication, campaign management, and dashboard.
 - Shelter-owned animal profile CRUD at `/shelter/animals`, including listing, health, care, and PetFinder model attributes.
 - Optional shelter-owned animal-to-campaign linking, with ownership validation.
+- Public campaign pages show the linked animal's shelter-provided photo, description, and listing context when available.
 - Admin shelter application review portal at `/admin` (requires the backend `ADMIN_API_KEY`).
 - Simulated donations with idempotency protection and donor-anonymity handling.
 - Shelter-scoped donation analytics and CSV reporting.

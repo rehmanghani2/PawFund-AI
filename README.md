@@ -9,7 +9,7 @@ AI-assisted digital fundraising platform developed for the **PetFinder.my – AI
 - Admin shelter application review portal at `/admin` (requires the backend `ADMIN_API_KEY`).
 - Simulated donations with idempotency protection and donor-anonymity handling.
 - Shelter-scoped donation analytics and CSV reporting.
-- A reproducible PetFinder AdoptionSpeed model-training notebook and authenticated inference API.
+- A reproducible PetFinder AdoptionSpeed model-training notebook, authenticated inference API, and shelter-facing AI insights page at `/shelter/insights`.
 
 ## Architecture
 
@@ -62,7 +62,7 @@ After running the notebook, place the exported `adoption_speed_pipeline.joblib` 
 
 `POST /api/v1/insights/adoption-speed`
 
-The API returns HTTP 503 until a trained model artifact is installed. It predicts the historical AdoptionSpeed category only; it does not estimate medical urgency, donation probability, or a guaranteed adoption timeline. Do not commit the dataset or model artifact to Git.
+The shelter dashboard links to `/shelter/insights`, where an authenticated shelter can submit the 19 PetFinder listing features and view the predicted historical category with class probabilities and limitations. Breed, color, and state fields use numeric codes from the source dataset. The API returns HTTP 503 until a trained model artifact is installed. It predicts the historical AdoptionSpeed category only; it does not estimate medical urgency, donation probability, or a guaranteed adoption timeline. Do not commit the dataset or model artifact to Git.
 
 ## Run backend tests
 

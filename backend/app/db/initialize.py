@@ -3,7 +3,7 @@ from sqlalchemy import inspect, select, text
 from app.data.campaigns import DEMO_CAMPAIGNS
 from app.db.database import Base, SessionLocal, engine
 from app.db.models import CampaignRecord, DonationRecord  # noqa: F401 - register table metadata
-from app.db.shelter_models import ShelterRecord  # noqa: F401 - register table metadata
+from app.db.shelter_models import AnimalRecord, ShelterRecord  # noqa: F401 - register table metadata
 
 
 def initialize_database() -> None:

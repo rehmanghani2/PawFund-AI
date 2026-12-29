@@ -24,7 +24,10 @@ type Campaign = {
   currency: string;
   status: "active" | "paused" | "completed";
   is_demo: boolean;
+  animal_id: string | null;
 };
+
+type AnimalOption = { id: string; name: string; species: string; adoption_status: string };
 
 type ShelterDonation = {
   id: string;
@@ -46,6 +49,7 @@ type CampaignDraft = {
   goal_amount: string;
   currency: string;
   status: "active" | "paused" | "completed";
+  animal_id: string;
 };
 
 const emptyDraft: CampaignDraft = {
@@ -56,6 +60,7 @@ const emptyDraft: CampaignDraft = {
   goal_amount: "",
   currency: "MYR",
   status: "paused",
+  animal_id: "",
 };
 
 async function api<T>(
@@ -111,6 +116,7 @@ export default function ShelterDashboardPage() {
   const [token, setToken] = useState("");
   const [shelter, setShelter] = useState<Shelter | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [animals, setAnimals] = useState<AnimalOption[]>([]);
   const [donations, setDonations] = useState<ShelterDonation[]>([]);
   const [screen, setScreen] = useState<"loading" | "login" | "register" | "dashboard">("loading");
   const [email, setEmail] = useState("");
@@ -126,14 +132,16 @@ export default function ShelterDashboardPage() {
   const [notice, setNotice] = useState("");
 
   const loadDashboard = useCallback(async (accessToken: string) => {
-    const [profile, ownedCampaigns, shelterDonations] = await Promise.all([
+    const [profile, ownedCampaigns, shelterDonations, shelterAnimals] = await Promise.all([
       api<Shelter>("me", accessToken),
       api<Campaign[]>("campaigns/mine", accessToken),
       api<ShelterDonation[]>("donations/mine", accessToken),
+      api<AnimalOption[]>("animals", accessToken),
     ]);
     setShelter(profile);
     setCampaigns(ownedCampaigns);
     setDonations(shelterDonations);
+    setAnimals(shelterAnimals);
     setScreen("dashboard");
   }, []);
 
@@ -230,6 +238,7 @@ export default function ShelterDashboardPage() {
       goal_amount: String(campaign.goal_amount),
       currency: campaign.currency,
       status: campaign.status,
+      animal_id: campaign.animal_id ?? "",
     });
     setShowForm(true);
     setError("");
@@ -247,6 +256,7 @@ export default function ShelterDashboardPage() {
         story: draft.story,
         goal_amount: Number(draft.goal_amount),
         currency: draft.currency,
+        animal_id: draft.animal_id || null,
         ...(editingId ? { status: draft.status } : {}),
       };
 
@@ -410,6 +420,7 @@ export default function ShelterDashboardPage() {
             <p className="mt-2 text-sm text-slate-500">Here’s what’s happening with your fundraising campaigns.</p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Link href="/shelter/animals" className="inline-flex items-center justify-center rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50">Manage animals</Link>
             <Link href="/shelter/insights" className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50">
               AI adoption insights
             </Link>
@@ -531,6 +542,7 @@ export default function ShelterDashboardPage() {
               <div className="sm:col-span-2"><Field label="Campaign title" value={draft.title} onChange={(value) => setDraft({ ...draft, title: value })} required minLength={5} maxLength={200} placeholder="Help rescued kittens recover" /></div>
               <Field label="Animal name / group" value={draft.animal_name} onChange={(value) => setDraft({ ...draft, animal_name: value })} required maxLength={120} placeholder="Milo or rescued puppies" />
               <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Species</span><select value={draft.species} onChange={(event) => setDraft({ ...draft, species: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-emerald-600"><option>Dog</option><option>Cat</option><option>Rabbit</option><option>Bird</option><option>Other</option></select></label>
+              <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-medium text-slate-700">Link animal profile (optional)</span><select value={draft.animal_id} onChange={(event) => { const selected = animals.find((animal) => animal.id === event.target.value); setDraft({ ...draft, animal_id: event.target.value, ...(selected ? { animal_name: selected.name, species: selected.species } : {}) }); }} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-emerald-600"><option value="">No linked profile</option>{animals.map((animal) => <option key={animal.id} value={animal.id}>{animal.name} · {animal.species} · {animal.adoption_status}</option>)}</select><span className="mt-1 block text-xs text-slate-500">Selecting a profile fills the animal name and species. The campaign remains linked to that shelter-owned record.</span></label>
               <div className="sm:col-span-2"><label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Campaign story</span><textarea required minLength={30} maxLength={5000} rows={5} value={draft.story} onChange={(event) => setDraft({ ...draft, story: event.target.value })} placeholder="Explain the animal’s situation and how donations will help…" className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm leading-6 outline-none focus:border-emerald-600" /><span className="mt-1 block text-right text-xs text-slate-400">{draft.story.length}/5000</span></label></div>
               <Field label="Fundraising goal" type="number" value={draft.goal_amount} onChange={(value) => setDraft({ ...draft, goal_amount: value })} required min="0.01" step="0.01" placeholder="1500" />
               <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Currency</span><select value={draft.currency} onChange={(event) => setDraft({ ...draft, currency: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-emerald-600"><option value="MYR">MYR · Malaysian Ringgit</option><option value="USD">USD · US Dollar</option><option value="PKR">PKR · Pakistani Rupee</option></select></label>

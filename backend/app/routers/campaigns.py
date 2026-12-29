@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import get_current_shelter
 from app.db.database import get_db
 from app.db.models import CampaignRecord
-from app.db.shelter_models import ShelterRecord
+from app.db.shelter_models import AnimalRecord, ShelterRecord
 from app.schemas.campaign import Campaign, CampaignStatus
 from app.schemas.campaign_management import CampaignCreate, CampaignUpdate
 
@@ -51,6 +51,11 @@ def create_campaign(
     db: Session = Depends(get_db),
 ) -> Campaign:
     """Create a campaign using the authenticated shelter's identity."""
+    if payload.animal_id is not None:
+        animal = db.scalar(select(AnimalRecord).where(AnimalRecord.id == payload.animal_id, AnimalRecord.shelter_id == shelter.id))
+        if animal is None:
+            raise HTTPException(status_code=404, detail="Animal profile not found")
+
     record = CampaignRecord(
         id=str(uuid4()),
         title=payload.title.strip(),
@@ -65,6 +70,7 @@ def create_campaign(
         status=CampaignStatus.PAUSED.value,
         is_demo=False,
         shelter_id=shelter.id,
+        animal_id=payload.animal_id,
     )
     db.add(record)
     db.commit()
@@ -92,6 +98,11 @@ def update_campaign(
     record = db.get(CampaignRecord, campaign_id)
     if record is None or record.shelter_id != shelter.id:
         raise HTTPException(status_code=404, detail="Campaign not found")
+
+    if payload.animal_id is not None:
+        animal = db.scalar(select(AnimalRecord).where(AnimalRecord.id == payload.animal_id, AnimalRecord.shelter_id == shelter.id))
+        if animal is None:
+            raise HTTPException(status_code=404, detail="Animal profile not found")
 
     values = payload.model_dump()
     values["status"] = payload.status.value

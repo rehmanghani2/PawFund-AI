@@ -6,10 +6,13 @@ AI-assisted digital fundraising platform developed for the **PetFinder.my – AI
 
 - Public animal-rescue campaign discovery and campaign detail pages.
 - Shelter registration, authentication, campaign management, and dashboard.
+- Shelter-owned animal profile CRUD at `/shelter/animals`, including listing, health, care, and PetFinder model attributes.
+- Optional shelter-owned animal-to-campaign linking, with ownership validation.
 - Admin shelter application review portal at `/admin` (requires the backend `ADMIN_API_KEY`).
 - Simulated donations with idempotency protection and donor-anonymity handling.
 - Shelter-scoped donation analytics and CSV reporting.
 - A reproducible PetFinder AdoptionSpeed model-training notebook, authenticated inference API, and shelter-facing AI insights page at `/shelter/insights`.
+- Per-animal AdoptionSpeed inference from saved profile attributes at `POST /api/v1/animals/{animal_id}/adoption-speed`.
 
 ## Architecture
 
@@ -62,7 +65,7 @@ After running the notebook, place the exported `adoption_speed_pipeline.joblib` 
 
 `POST /api/v1/insights/adoption-speed`
 
-The shelter dashboard links to `/shelter/insights`, where an authenticated shelter can submit the 19 PetFinder listing features and view the predicted historical category with class probabilities and limitations. Breed, color, and state fields use numeric codes from the source dataset. The API returns HTTP 503 until a trained model artifact is installed. It predicts the historical AdoptionSpeed category only; it does not estimate medical urgency, donation probability, or a guaranteed adoption timeline. Do not commit the dataset or model artifact to Git.
+The shelter dashboard links to `/shelter/insights`, where an authenticated shelter can submit the 19 PetFinder listing features and view the predicted historical category with class probabilities and limitations. Shelters can also manage profiles at `/shelter/animals`; each profile stores the 19 model inputs and can request an estimate directly from its saved values. Campaigns may optionally reference one animal profile belonging to the same shelter. Breed, color, and state fields use numeric codes from the source dataset. The API returns HTTP 503 until a trained model artifact is installed. It predicts the historical AdoptionSpeed category only; it does not estimate medical urgency, donation probability, or a guaranteed adoption timeline. Do not commit the dataset or model artifact to Git.
 
 ## Run backend tests
 

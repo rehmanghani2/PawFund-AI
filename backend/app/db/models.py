@@ -25,6 +25,7 @@ class CampaignRecord(Base):
     shelter_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("shelters.id"), nullable=True, index=True
     )
+    animal_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
 
 
 class DonationRecord(Base):

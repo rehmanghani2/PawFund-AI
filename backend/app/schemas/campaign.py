@@ -24,3 +24,4 @@ class Campaign(BaseModel):
     currency: str = "MYR"
     status: CampaignStatus
     is_demo: bool = True
+    animal_id: str | None = None

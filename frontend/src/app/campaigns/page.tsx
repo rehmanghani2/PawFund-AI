@@ -78,7 +78,8 @@ export default function CampaignsPage() {
             const progress = Math.min(100, (campaign.raised_amount / campaign.goal_amount) * 100);
             return (
               <article key={campaign.id} className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                {campaign.animal_photo_url && <img src={campaign.animal_photo_url} alt={campaign.animal_name} className="mb-4 h-44 w-full rounded-xl object-cover" />}\n                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                {campaign.animal_photo_url && <img src={campaign.animal_photo_url} alt={campaign.animal_name} className="mb-4 h-44 w-full rounded-xl object-cover" />}
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                   {campaign.species} · {campaign.location}
                 </p>
                 <h2 className="mt-3 text-xl font-bold">{campaign.title}</h2>

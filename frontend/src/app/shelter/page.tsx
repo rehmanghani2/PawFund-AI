@@ -409,9 +409,14 @@ export default function ShelterDashboardPage() {
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">Good to see you, {shelter?.name?.split(" ")[0]}.</h1>
             <p className="mt-2 text-sm text-slate-500">Here’s what’s happening with your fundraising campaigns.</p>
           </div>
-          <button onClick={startCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#176b50] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#12553f]">
-            <span className="text-lg leading-none">+</span> Create campaign
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/shelter/insights" className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50">
+              AI adoption insights
+            </Link>
+            <button onClick={startCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#176b50] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#12553f]">
+              <span className="text-lg leading-none">+</span> Create campaign
+            </button>
+          </div>
         </div>
 
         {notice && <div role="status" className="mt-6 flex items-start justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}

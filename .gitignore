@@ -77,3 +77,7 @@ Desktop.ini
 
 # Deployment
 .vercel/
+
+
+# Trained ML artifacts
+backend/ml/artifacts/*.joblib

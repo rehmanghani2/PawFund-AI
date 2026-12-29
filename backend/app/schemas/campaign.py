@@ -25,3 +25,6 @@ class Campaign(BaseModel):
     status: CampaignStatus
     is_demo: bool = True
     animal_id: str | None = None
+    animal_photo_url: str | None = None
+    animal_description: str | None = None
+    animal_adoption_status: str | None = None

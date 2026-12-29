@@ -35,13 +35,13 @@ def initialize_database() -> None:
                 )
             )
 
+    if "animal_id" not in campaign_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE campaigns ADD COLUMN animal_id VARCHAR(36)"))
+
     with engine.begin() as connection:
-        connection.execute(
-            text(
-                "CREATE INDEX IF NOT EXISTS ix_campaigns_shelter_id "
-                "ON campaigns (shelter_id)"
-            )
-        )
+        connection.execute(text("CREATE INDEX IF NOT EXISTS ix_campaigns_shelter_id ON campaigns (shelter_id)"))
+        connection.execute(text("CREATE INDEX IF NOT EXISTS ix_campaigns_animal_id ON campaigns (animal_id)"))
 
     with SessionLocal() as db:
         first_campaign = db.scalar(select(CampaignRecord.id).limit(1))

@@ -15,6 +15,23 @@ from app.schemas.campaign_management import CampaignCreate, CampaignUpdate
 router = APIRouter(prefix="/api/v1/campaigns", tags=["campaigns"])
 
 
+def _campaign_response(record: CampaignRecord, db: Session) -> Campaign:
+    """Include the linked public animal profile when it belongs to this campaign's shelter."""
+    response = Campaign.model_validate(record)
+    if record.animal_id is None:
+        return response
+
+    animal = db.get(AnimalRecord, record.animal_id)
+    if animal is None or animal.shelter_id != record.shelter_id:
+        return response
+
+    return response.model_copy(update={
+        "animal_photo_url": animal.photo_url,
+        "animal_description": animal.description,
+        "animal_adoption_status": animal.adoption_status,
+    })
+
+
 @router.get("", response_model=list[Campaign])
 def list_campaigns(
     status: CampaignStatus | None = None,
@@ -27,7 +44,7 @@ def list_campaigns(
     if status is not None:
         statement = statement.where(CampaignRecord.status == status.value)
     records = db.scalars(statement.offset(offset).limit(limit)).all()
-    return [Campaign.model_validate(record) for record in records]
+    return [_campaign_response(record, db) for record in records]
 
 
 @router.get("/mine", response_model=list[Campaign])
@@ -41,7 +58,7 @@ def list_my_campaigns(
         .where(CampaignRecord.shelter_id == shelter.id)
         .order_by(CampaignRecord.id)
     ).all()
-    return [Campaign.model_validate(record) for record in records]
+    return [_campaign_response(record, db) for record in records]
 
 
 @router.post("", response_model=Campaign, status_code=status.HTTP_201_CREATED)
@@ -75,7 +92,7 @@ def create_campaign(
     db.add(record)
     db.commit()
     db.refresh(record)
-    return Campaign.model_validate(record)
+    return _campaign_response(record, db)
 
 
 @router.get("/{campaign_id}", response_model=Campaign)
@@ -84,7 +101,7 @@ def get_campaign(campaign_id: str, db: Session = Depends(get_db)) -> Campaign:
     record = db.get(CampaignRecord, campaign_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-    return Campaign.model_validate(record)
+    return _campaign_response(record, db)
 
 
 @router.put("/{campaign_id}", response_model=Campaign)
@@ -111,7 +128,7 @@ def update_campaign(
 
     db.commit()
     db.refresh(record)
-    return Campaign.model_validate(record)
+    return _campaign_response(record, db)
 
 
 @router.delete("/{campaign_id}", status_code=status.HTTP_204_NO_CONTENT)

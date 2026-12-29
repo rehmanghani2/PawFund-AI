@@ -310,6 +310,7 @@ export default function ShelterDashboardPage() {
           goal_amount: campaign.goal_amount,
           currency: campaign.currency,
           status: nextStatus,
+          animal_id: campaign.animal_id,
         }),
       });
       setCampaigns((current) =>

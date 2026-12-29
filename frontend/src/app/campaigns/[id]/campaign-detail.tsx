@@ -15,6 +15,10 @@ type Campaign = {
   raised_amount: number;
   currency: string;
   status: "active" | "paused" | "completed";
+  animal_id: string | null;
+  animal_photo_url: string | null;
+  animal_description: string | null;
+  animal_adoption_status: string | null;
 };
 
 type Donation = {
@@ -126,11 +130,11 @@ export default function CampaignDetail({ campaignId }: { campaignId: string }) {
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <section>
           <Link href="/campaigns" className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400">← All campaigns</Link>
-          <p className="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">{campaign.species} · {campaign.location}</p>
+          {campaign.animal_photo_url && <img src={campaign.animal_photo_url} alt={campaign.animal_name} className="mt-6 max-h-[420px] w-full rounded-2xl object-cover" />}\n          <p className="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">{campaign.species} · {campaign.location}</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight">{campaign.title}</h1>
           <p className="mt-2 text-zinc-500">Helping {campaign.animal_name} · {campaign.shelter_name}</p>
           <div className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="text-lg font-semibold">The story</h2>
+            <h2 className="text-lg font-semibold">The story</h2>\n            {campaign.animal_description && <p className="mt-3 text-sm leading-6 text-zinc-500 dark:text-zinc-400">{campaign.animal_description}</p>}
             <p className="mt-4 whitespace-pre-wrap leading-7 text-zinc-600 dark:text-zinc-300">{campaign.story}</p>
             <div className="mt-8">
               <div className="flex justify-between gap-4 text-sm">

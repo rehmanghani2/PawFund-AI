@@ -6,6 +6,7 @@ AI-assisted digital fundraising platform developed for the **PetFinder.my – AI
 
 - Public animal-rescue campaign discovery and campaign detail pages.
 - Shelter registration, authentication, campaign management, and dashboard.
+- Admin shelter application review portal at `/admin` (requires the backend `ADMIN_API_KEY`).
 - Simulated donations with idempotency protection and donor-anonymity handling.
 - Shelter-scoped donation analytics and CSV reporting.
 - A reproducible PetFinder AdoptionSpeed model-training notebook and authenticated inference API.
@@ -50,6 +51,8 @@ The service is available at:
 - `http://127.0.0.1:8000/` — service welcome response
 - `http://127.0.0.1:8000/api/v1/health` — health check
 - `http://127.0.0.1:8000/docs` — interactive API documentation
+
+The frontend admin review page is available at `http://localhost:3000/admin`. Configure `ADMIN_API_KEY` in the backend environment; administrators enter it in the page when opening the review queue. The key is not stored in browser local storage.
 
 ## AdoptionSpeed model
 

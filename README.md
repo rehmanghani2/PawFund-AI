@@ -111,3 +111,19 @@ if it is unavailable, the ordinary public campaign list remains usable and
 the frontend displays an AI-discovery availability notice. Campaigns without
 a linked animal profile are still shown in the ordinary campaign list but
 are not ranked by this model.
+
+### Shelter fundraising guidance
+
+Approved shelters can open `/shelter/fundraising-guidance` from their dashboard.
+The authenticated `GET /api/v1/insights/fundraising-guidance` endpoint
+reviews shelter-owned campaigns and their recorded simulated payment outcomes.
+It provides transparent, rule-based recommendations about campaign readiness,
+funding progress, payment attempts, story completeness, and linked animal
+profiles. Each recommendation includes the evidence used and a practical
+suggested action.
+
+This is explainable decision support, not a donor-behaviour model or a
+prediction of future donations. The current campaign schema does not store
+campaign creation timestamps, so the guidance does not claim to calculate
+fundraising velocity or campaign-age trends. Amounts remain separated by
+currency, and simulated payments must not be described as real funds received.

@@ -425,6 +425,9 @@ export default function ShelterDashboardPage() {
             <Link href="/shelter/insights" className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50">
               AI adoption insights
             </Link>
+            <Link href="/shelter/fundraising-guidance" className="inline-flex items-center justify-center rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50">
+              Fundraising guidance
+            </Link>
             <button onClick={startCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#176b50] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#12553f]">
               <span className="text-lg leading-none">+</span> Create campaign
             </button>

@@ -93,3 +93,21 @@ frontend/  Next.js fundraising and shelter portal
 ml/        Reproducible dataset analysis, training, and evaluation
 docs/      Project documentation
 ```
+
+
+### AI-assisted campaign discovery
+
+The public campaign browser includes an AI-assisted discovery layer at
+`/api/v1/campaigns/ai-discovery`. It evaluates active campaigns linked to
+available or pending animal profiles using the historical AdoptionSpeed
+pipeline. Campaigns are ordered by the model probability for the longest
+historical AdoptionSpeed category, with the remaining campaign funding gap
+used as a tie-breaker.
+
+This feature is a discovery aid only. AdoptionSpeed is not a medical
+assessment, rescue-urgency score, donation-likelihood estimate, or guarantee
+of adoption. The endpoint requires the trained model artifact to be installed;
+if it is unavailable, the ordinary public campaign list remains usable and
+the frontend displays an AI-discovery availability notice. Campaigns without
+a linked animal profile are still shown in the ordinary campaign list but
+are not ranked by this model.

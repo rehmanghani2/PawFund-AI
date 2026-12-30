@@ -32,3 +32,14 @@ The JSON fields correspond to the numeric columns used by the training pipeline.
 ## Reproducibility
 
 The notebook fixes its random seed, records validation metrics, and exports the complete preprocessing-plus-model pipeline. Keep the public notebook and its metric output with the Kaggle submission. Do not commit private dataset files or model artifacts containing competition data.
+
+## Separate Kaggle leaderboard submission
+
+The notebook `notebooks/adoption_prediction_submission.ipynb` is a separate workflow for the **PetFinder.my Adoption Prediction** leaderboard. It:
+
+1. Locates the competition's `train/train.csv`, `test/test.csv`, and `sample_submission.csv` under `/kaggle/input`.
+2. Checks the source columns and the official sample-submission schema.
+3. Trains a tabular Random Forest pipeline and reports held-out accuracy, macro-F1, and quadratic weighted kappa.
+4. Refits on all labeled rows, predicts the competition test rows, and writes the validated `/kaggle/working/submission.csv`.
+
+Use this notebook only when making a submission to the separate Adoption Prediction leaderboard. It does not replace or modify `notebooks/adoption_speed_baseline.ipynb`, which remains the model-training artifact workflow for the PawFund AI hackathon.

@@ -3,7 +3,7 @@ from sqlalchemy import inspect, select, text
 from app.data.campaigns import DEMO_CAMPAIGNS
 from app.db.database import Base, SessionLocal, engine
 from app.db.models import CampaignRecord, DonationRecord  # noqa: F401 - register table metadata
-from app.db.shelter_models import ShelterRecord  # noqa: F401 - register table metadata
+from app.db.shelter_models import AnimalRecord, ShelterRecord  # noqa: F401 - register table metadata
 
 
 def initialize_database() -> None:
@@ -35,13 +35,13 @@ def initialize_database() -> None:
                 )
             )
 
+    if "animal_id" not in campaign_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE campaigns ADD COLUMN animal_id VARCHAR(36)"))
+
     with engine.begin() as connection:
-        connection.execute(
-            text(
-                "CREATE INDEX IF NOT EXISTS ix_campaigns_shelter_id "
-                "ON campaigns (shelter_id)"
-            )
-        )
+        connection.execute(text("CREATE INDEX IF NOT EXISTS ix_campaigns_shelter_id ON campaigns (shelter_id)"))
+        connection.execute(text("CREATE INDEX IF NOT EXISTS ix_campaigns_animal_id ON campaigns (animal_id)"))
 
     with SessionLocal() as db:
         first_campaign = db.scalar(select(CampaignRecord.id).limit(1))

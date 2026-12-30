@@ -10,6 +10,7 @@ class CampaignCreate(BaseModel):
     story: str = Field(min_length=30, max_length=5000)
     goal_amount: float = Field(gt=0)
     currency: str = Field(default="MYR", pattern=r"^[A-Z]{3}$")
+    animal_id: str | None = None
 
 
 class CampaignUpdate(BaseModel):
@@ -20,3 +21,4 @@ class CampaignUpdate(BaseModel):
     goal_amount: float = Field(gt=0)
     currency: str = Field(pattern=r"^[A-Z]{3}$")
     status: CampaignStatus
+    animal_id: str | None = None
